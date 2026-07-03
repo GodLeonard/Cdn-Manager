@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# CDN Manager runtime data (blobs, sqlite db, transform cache, secrets)
+/data

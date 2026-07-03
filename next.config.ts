@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Native Node addons must be loaded at runtime, not bundled.
+  serverExternalPackages: ["better-sqlite3", "sharp"],
 };
 
 export default nextConfig;
