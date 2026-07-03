@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import {
+  aiTagAction,
   deleteAssetAction,
   purgeAssetAction,
   signUrlAction,
@@ -18,16 +19,68 @@ interface AssetView {
   tags: { tag: string; source: 'user' | 'ai' }[];
   url: string;
   isImage: boolean;
+  aiEnabled: boolean;
 }
 
 export function AssetTools({ asset }: { asset: AssetView }) {
   return (
     <div className="flex flex-col gap-6">
       {asset.isImage && <TransformPlayground asset={asset} />}
+      {asset.isImage && <AiTagging asset={asset} />}
       <SignedUrlTool asset={asset} />
       <MetadataEditor asset={asset} />
       <DangerZone asset={asset} />
     </div>
+  );
+}
+
+function AiTagging({ asset }: { asset: AssetView }) {
+  const router = useRouter();
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  return (
+    <Section title="AI tagging">
+      {asset.aiEnabled ? (
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-3">
+            <button
+              className={buttonCls}
+              disabled={pending}
+              onClick={() =>
+                startTransition(async () => {
+                  setError(null);
+                  setMessage(null);
+                  const result = await aiTagAction(asset.id);
+                  if (result.ok && result.data) {
+                    setMessage(
+                      `Added ${result.data.tags.length} tag(s)${result.data.altText ? ' and alt text' : ''}.`,
+                    );
+                    router.refresh();
+                  } else {
+                    setError(result.error ?? 'AI tagging failed.');
+                  }
+                })
+              }
+            >
+              {pending ? 'Analyzing…' : 'Generate tags & alt text'}
+            </button>
+            {message && <span className="text-sm text-emerald-600 dark:text-emerald-400">{message}</span>}
+          </div>
+          {error && <p className="text-sm text-red-500">{error}</p>}
+          <p className="text-xs text-neutral-500">
+            Uses the Claude API to suggest searchable tags and accessible alt text. AI tags appear in
+            violet and are kept separate from your own.
+          </p>
+        </div>
+      ) : (
+        <p className="text-sm text-neutral-500">
+          Set <code className="font-mono">ANTHROPIC_API_KEY</code> in the server environment to enable
+          AI-generated tags and alt text. Everything else works without it.
+        </p>
+      )}
+    </Section>
   );
 }
 

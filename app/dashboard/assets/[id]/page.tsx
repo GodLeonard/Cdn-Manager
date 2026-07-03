@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getAsset } from '@/lib/assets';
 import { formatBytes } from '@/lib/format';
 import { deliveryPath } from '@/lib/urls';
+import { isAiEnabled } from '@/lib/ai';
 import { TRANSFORMABLE_TYPES } from '@/lib/transform';
 import { AssetTools } from './asset-tools';
 
@@ -94,6 +95,7 @@ export default async function AssetDetailPage(props: { params: Promise<{ id: str
             tags: asset.tags,
             url,
             isImage,
+            aiEnabled: isAiEnabled(),
           }}
         />
       </div>
